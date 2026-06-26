@@ -25,9 +25,11 @@ export class TasksComponent {
 
   toggleStatus(task: Task): void {
     const nextStatus = task.status === 'completed' ? 'pending' : 'completed';
-    this.db.update<Task>('tasks', task.id, {
-      status: nextStatus,
-      completedAt: nextStatus === 'completed' ? new Date().toISOString() : undefined,
-    } as Partial<Task>);
+    this.db
+      .update<Task>('tasks', task.id, {
+        status: nextStatus,
+        completedAt: nextStatus === 'completed' ? new Date().toISOString() : undefined,
+      } as Partial<Task>)
+      .subscribe();
   }
 }

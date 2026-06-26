@@ -1,0 +1,22 @@
+[
+  {
+    "id": "s1",
+    "userId": "u1",
+    "name": "Trend Following Breakout",
+    "description": "Enter on confirmed breakouts above 20-day highs with volume confirmation.",
+    "category": "Momentum",
+    "rules": "1. Price breaks 20-day high\n2. Volume > 1.5x average\n3. Stop below breakout candle\n4. Risk 1% per trade",
+    "createdAt": "2025-01-15T10:00:00Z",
+    "updatedAt": "2026-06-25T12:00:00Z"
+  },
+  {
+    "id": "s2",
+    "userId": "u1",
+    "name": "Mean Reversion RSI",
+    "description": "Buy oversold conditions when RSI(14) dips below 30 in established uptrends.",
+    "category": "Swing",
+    "rules": "1. RSI(14) < 30\n2. Price above 200 SMA\n3. Stop below recent swing low\n4. Take profit at mean",
+    "createdAt": "2025-02-01T10:00:00Z",
+    "updatedAt": "2026-06-25T12:00:00Z"
+  }
+]

@@ -1,59 +1,66 @@
-# TradeMasterPro
+:warning: **Important:** The application now requires the JSON backend to be running. The frontend alone will not persist data to disk.
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.0.3.
+## Quick Start
 
-## Development server
+Open **two terminals** in `trade-master-pro/`.
 
-To start a local development server, run:
+### Terminal 1 — Backend
+```bash
+npm run server
+```
 
+The API will be available at `http://localhost:3000/api`.
+
+### Terminal 2 — Frontend
 ```bash
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Then open `http://localhost:4200/login`.
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
+## Alternative: run both with one command
 ```bash
-ng generate component component-name
+npm run dev
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
+## Demo credentials
 ```
+Email:    demo@trademaster.pro
+Password: demo123
+```
+
+## Where data is stored
+User registration now writes to `server/src/db/users.json` (and the related portfolio to `portfolios.json`) through the backend. The frontend only keeps the active session id in `localStorage`; the actual JSON database lives in `server/src/db/`.
+
+## Backend API
+The Express server exposes REST endpoints for every table:
+
+- `GET    /api/db` — full database snapshot
+- `POST   /api/db` — replace full database
+- `GET    /api/:table`
+- `GET    /api/:table/:id`
+- `POST   /api/:table`
+- `PATCH  /api/:table/:id`
+- `PUT    /api/:table/:id`
+- `DELETE /api/:table/:id`
+
+Where `:table` can be: `users`, `portfolios`, `assets`, `operations`, `reviews`, `strategies`, `tasks`, `calendar`, `currencies`, `attachments`, `notifications`, `settings`.
 
 ## Building
 
-To build the project run:
-
+To build the frontend run:
 ```bash
 ng build
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Production artifacts are stored in `dist/trade-master-pro`.
 
 ## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
 
 ```bash
 ng test
 ```
 
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
 ## Additional Resources
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+For more information on using the Angular CLI, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.

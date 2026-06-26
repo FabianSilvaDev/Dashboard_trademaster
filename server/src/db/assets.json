@@ -1,0 +1,58 @@
+[
+  {
+    "id": "a1",
+    "portfolioId": "p1",
+    "symbol": "AAPL",
+    "name": "Apple Inc.",
+    "type": "stock",
+    "market": "spot",
+    "currency": "USD",
+    "currentPrice": 214.1,
+    "quantity": 50,
+    "avgEntryPrice": 198.5,
+    "createdAt": "2025-01-15T10:00:00Z",
+    "updatedAt": "2026-06-25T12:00:00Z"
+  },
+  {
+    "id": "a2",
+    "portfolioId": "p1",
+    "symbol": "EURUSD",
+    "name": "Euro / US Dollar",
+    "type": "forex",
+    "market": "spot",
+    "currency": "USD",
+    "currentPrice": 1.0845,
+    "quantity": 100000,
+    "avgEntryPrice": 1.0720,
+    "createdAt": "2025-01-15T10:00:00Z",
+    "updatedAt": "2026-06-25T12:00:00Z"
+  },
+  {
+    "id": "a3",
+    "portfolioId": "p1",
+    "symbol": "BTC",
+    "name": "Bitcoin",
+    "type": "crypto",
+    "market": "spot",
+    "currency": "USD",
+    "currentPrice": 61240.0,
+    "quantity": 0.75,
+    "avgEntryPrice": 48500.0,
+    "createdAt": "2025-01-15T10:00:00Z",
+    "updatedAt": "2026-06-25T12:00:00Z"
+  },
+  {
+    "id": "a4",
+    "portfolioId": "p1",
+    "symbol": "GLD",
+    "name": "SPDR Gold Shares",
+    "type": "commodity",
+    "market": "spot",
+    "currency": "USD",
+    "currentPrice": 228.35,
+    "quantity": 40,
+    "avgEntryPrice": 210.2,
+    "createdAt": "2025-01-15T10:00:00Z",
+    "updatedAt": "2026-06-25T12:00:00Z"
+  }
+]

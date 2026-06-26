@@ -6,7 +6,9 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "server": "node server/src/index.js",
+    "dev": "concurrently \"npm run server\" \"ng serve --host 0.0.0.0 --port 4200\""
   },
   "prettier": {
     "printWidth": 100,
@@ -33,6 +35,8 @@
     "@angular/platform-browser": "^21.0.0",
     "@angular/router": "^21.0.0",
     "apexcharts": "^5.15.2",
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
     "ng-apexcharts": "^2.4.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
@@ -41,6 +45,8 @@
     "@angular/build": "^21.0.3",
     "@angular/cli": "^21.0.3",
     "@angular/compiler-cli": "^21.0.0",
+    "@types/node": "^26.0.1",
+    "concurrently": "^10.0.3",
     "jsdom": "^27.1.0",
     "typescript": "~5.9.2",
     "vitest": "^4.0.8"

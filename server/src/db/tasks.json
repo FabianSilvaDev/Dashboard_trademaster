@@ -1,0 +1,35 @@
+[
+  {
+    "id": "t1",
+    "userId": "u1",
+    "title": "Review overnight gaps",
+    "description": "Check gap-up and gap-down names for potential setups.",
+    "type": "daily",
+    "status": "pending",
+    "dueDate": "2026-06-26T09:00:00Z",
+    "createdAt": "2026-06-25T12:00:00Z",
+    "updatedAt": "2026-06-25T12:00:00Z"
+  },
+  {
+    "id": "t2",
+    "userId": "u1",
+    "title": "Weekly performance review",
+    "description": "Analyze win rate, profit factor, and drawdown for the week.",
+    "type": "weekly",
+    "status": "pending",
+    "dueDate": "2026-06-28T20:00:00Z",
+    "createdAt": "2026-06-25T12:00:00Z",
+    "updatedAt": "2026-06-25T12:00:00Z"
+  },
+  {
+    "id": "t3",
+    "userId": "u1",
+    "title": "Monthly goal: maintain <5% drawdown",
+    "description": "Risk management goal for June.",
+    "type": "goal",
+    "status": "in_progress",
+    "dueDate": "2026-06-30T23:59:00Z",
+    "createdAt": "2026-06-01T10:00:00Z",
+    "updatedAt": "2026-06-25T12:00:00Z"
+  }
+]

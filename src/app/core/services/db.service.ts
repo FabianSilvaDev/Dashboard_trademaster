@@ -1,6 +1,6 @@
 import { Injectable, signal, computed, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { forkJoin, Observable, of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { catchError, map, tap } from 'rxjs/operators';
 import {
   Asset,
@@ -32,32 +32,8 @@ export interface AppDatabase {
   settings: Settings[];
 }
 
-const STORAGE_KEY = 'trade-master-db';
+const API_BASE = 'http://localhost:3000/api';
 const SESSION_KEY = 'trade-master-session';
-const SEED_BASE = 'app/db';
-
-const seedFiles: Record<keyof AppDatabase, string> = {
-  users: `${SEED_BASE}/users.json`,
-  portfolios: `${SEED_BASE}/portfolios.json`,
-  assets: `${SEED_BASE}/assets.json`,
-  operations: `${SEED_BASE}/operations.json`,
-  reviews: `${SEED_BASE}/reviews.json`,
-  strategies: `${SEED_BASE}/strategies.json`,
-  tasks: `${SEED_BASE}/tasks.json`,
-  calendar: `${SEED_BASE}/calendar.json`,
-  currencies: `${SEED_BASE}/currencies.json`,
-  attachments: `${SEED_BASE}/attachments.json`,
-  notifications: `${SEED_BASE}/notifications.json`,
-  settings: `${SEED_BASE}/settings.json`,
-};
-
-function generateId(): string {
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
-}
-
-function isoNow(): string {
-  return new Date().toISOString();
-}
 
 @Injectable({
   providedIn: 'root',
@@ -107,33 +83,11 @@ export class DbService {
   };
 
   initialize(): Observable<AppDatabase> {
-    const stored = this.loadFromStorage();
-    if (stored) {
-      this.applyDatabase(stored);
-      return of(stored);
-    }
-
-    const requests = Object.entries(seedFiles).map(([key, path]) =>
-      this.http.get<unknown>(path).pipe(
-        catchError((err) => {
-          console.warn(`Failed to load seed ${path}`, err);
-          return of([]);
-        }),
-        map((data) => [key, Array.isArray(data) ? data : []] as const),
-      ),
-    );
-
-    return forkJoin(requests).pipe(
-      map((entries) => {
-        const db = {} as AppDatabase;
-        for (const [key, value] of entries) {
-          (db as unknown as Record<string, unknown>)[key] = value;
-        }
-        return db;
-      }),
-      tap((db) => {
-        this.applyDatabase(db);
-        this.saveToStorage(db);
+    return this.http.get<AppDatabase>(`${API_BASE}/db`).pipe(
+      tap((db) => this.applyDatabase(db)),
+      catchError((err) => {
+        console.error('Failed to load database from backend', err);
+        return of({} as AppDatabase);
       }),
     );
   }
@@ -155,44 +109,42 @@ export class DbService {
   add<T extends { id: string; createdAt: string; updatedAt: string }>(
     table: keyof AppDatabase,
     item: Omit<T, 'id' | 'createdAt' | 'updatedAt'>,
-  ): T {
-    const now = isoNow();
-    const newItem = {
-      ...item,
-      id: generateId(),
-      createdAt: now,
-      updatedAt: now,
-    } as T;
-    const current = this.stores[table]() as T[];
-    this.stores[table].set([...current, newItem]);
-    this.persist();
-    return newItem;
+  ): Observable<T> {
+    return this.http.post<T>(`${API_BASE}/${table}`, item as Record<string, unknown>).pipe(
+      tap((created) => {
+        const current = this.stores[table]() as T[];
+        this.stores[table].set([...current, created]);
+      }),
+    );
   }
 
   update<T extends { id: string; updatedAt: string }>(
     table: keyof AppDatabase,
     id: string,
     changes: Partial<T>,
-  ): T | null {
-    const current = this.stores[table]() as T[];
-    const index = current.findIndex((x) => x.id === id);
-    if (index === -1) return null;
-
-    const updated = { ...current[index], ...changes, updatedAt: isoNow() } as T;
-    const next = [...current];
-    next[index] = updated;
-    this.stores[table].set(next);
-    this.persist();
-    return updated;
+  ): Observable<T | null> {
+    return this.http.patch<T>(`${API_BASE}/${table}/${id}`, changes as Record<string, unknown>).pipe(
+      tap((updated) => {
+        const current = this.stores[table]() as T[];
+        const index = current.findIndex((x: T) => x.id === id);
+        if (index === -1) return;
+        const next = [...current];
+        next[index] = updated;
+        this.stores[table].set(next);
+      }),
+      catchError(() => of(null)),
+    );
   }
 
-  delete(table: keyof AppDatabase, id: string): boolean {
-    const current = this.stores[table]() as { id: string }[];
-    const next = current.filter((x) => x.id !== id);
-    if (next.length === current.length) return false;
-    this.stores[table].set(next);
-    this.persist();
-    return true;
+  delete(table: keyof AppDatabase, id: string): Observable<boolean> {
+    return this.http.delete<void>(`${API_BASE}/${table}/${id}`).pipe(
+      map(() => true),
+      tap(() => {
+        const current = this.stores[table]() as { id: string }[];
+        this.stores[table].set(current.filter((x) => x.id !== id));
+      }),
+      catchError(() => of(false)),
+    );
   }
 
   exportDatabase(): string {
@@ -203,7 +155,9 @@ export class DbService {
     try {
       const parsed = JSON.parse(json) as AppDatabase;
       this.applyDatabase(parsed);
-      this.saveToStorage(parsed);
+      this.http.post<AppDatabase>(`${API_BASE}/db`, parsed).subscribe({
+        error: (err) => console.error('Failed to import database to backend', err),
+      });
       return true;
     } catch (e) {
       console.error('Invalid database JSON', e);
@@ -212,7 +166,6 @@ export class DbService {
   }
 
   resetToSeed(): Observable<AppDatabase> {
-    localStorage.removeItem(STORAGE_KEY);
     return this.initialize();
   }
 
@@ -228,28 +181,6 @@ export class DbService {
     for (const key of Object.keys(this.stores) as Array<keyof AppDatabase>) {
       const data = (db as unknown as Record<string, unknown>)[key];
       this.stores[key].set(Array.isArray(data) ? data : []);
-    }
-  }
-
-  private persist(): void {
-    this.saveToStorage(this.collectDatabase());
-  }
-
-  private saveToStorage(db: AppDatabase): void {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-    } catch (e) {
-      console.error('Failed to persist database', e);
-    }
-  }
-
-  private loadFromStorage(): AppDatabase | null {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as AppDatabase) : null;
-    } catch (e) {
-      console.error('Failed to load database from storage', e);
-      return null;
     }
   }
 

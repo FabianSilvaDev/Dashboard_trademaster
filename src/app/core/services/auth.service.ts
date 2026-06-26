@@ -1,4 +1,4 @@
-import { Injectable, signal, computed, inject } from '@angular/core';
+import { Injectable, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { DbService } from './db.service';
 import { Portfolio, User } from '../models';
@@ -35,31 +35,35 @@ export class AuthService {
     return true;
   }
 
-  register(data: RegisterData): User | null {
+  register(data: RegisterData): void {
     const existing = this.db.users().some((u) => u.email === data.email);
-    if (existing) return null;
+    if (existing) return;
 
-    const user = this.db.add<User>('users', {
-      email: data.email,
-      passwordHash: data.password,
-      firstName: data.firstName,
-      lastName: data.lastName,
-      baseCurrency: 'USD',
-      riskProfile: 'moderate',
-      timezone: 'America/New_York',
-      role: 'trader',
-    } as Omit<User, 'id' | 'createdAt' | 'updatedAt'>);
-
-    this.db.add<Portfolio>('portfolios', {
-      userId: user.id,
-      name: 'Main Trading Portfolio',
-      description: 'Default portfolio',
-      baseCurrency: 'USD',
-      initialEquity: 100000,
-    } as Omit<Portfolio, 'id' | 'createdAt' | 'updatedAt'>);
-
-    this.db.setActiveUser(user.id);
-    return user;
+    this.db
+      .add<User>('users', {
+        email: data.email,
+        passwordHash: data.password,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        baseCurrency: 'USD',
+        riskProfile: 'moderate',
+        timezone: 'America/New_York',
+        role: 'trader',
+      } as Omit<User, 'id' | 'createdAt' | 'updatedAt'>)
+      .subscribe((user) => {
+        this.db
+          .add<Portfolio>('portfolios', {
+            userId: user.id,
+            name: 'Main Trading Portfolio',
+            description: 'Default portfolio',
+            baseCurrency: 'USD',
+            initialEquity: 100000,
+          } as Omit<Portfolio, 'id' | 'createdAt' | 'updatedAt'>)
+          .subscribe(() => {
+            this.db.setActiveUser(user.id);
+            void this.router.navigate(['/dashboard']);
+          });
+      });
   }
 
   logout(): void {
