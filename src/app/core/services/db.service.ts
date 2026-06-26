@@ -1,4 +1,4 @@
-import { Injectable, signal, computed, inject, effect } from '@angular/core';
+import { Injectable, signal, computed, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { forkJoin, Observable, of } from 'rxjs';
 import { catchError, map, tap } from 'rxjs/operators';
@@ -16,7 +16,6 @@ import {
   Task,
   User,
 } from '../models';
-import { AuthService } from './auth.service';
 
 export interface AppDatabase {
   users: User[];
@@ -34,6 +33,7 @@ export interface AppDatabase {
 }
 
 const STORAGE_KEY = 'trade-master-db';
+const SESSION_KEY = 'trade-master-session';
 const SEED_BASE = 'app/db';
 
 const seedFiles: Record<keyof AppDatabase, string> = {
@@ -64,7 +64,6 @@ function isoNow(): string {
 })
 export class DbService {
   private readonly http = inject(HttpClient);
-  private readonly auth = inject(AuthService);
 
   readonly users = signal<User[]>([]);
   readonly portfolios = signal<Portfolio[]>([]);
@@ -79,7 +78,13 @@ export class DbService {
   readonly notifications = signal<Notification[]>([]);
   readonly settings = signal<Settings[]>([]);
 
-  readonly currentUser = this.auth.currentUser;
+  readonly activeUserId = signal<string | null>(this.loadSession());
+
+  readonly currentUser = computed(() => {
+    const id = this.activeUserId();
+    return id ? this.users().find((u) => u.id === id) ?? null : null;
+  });
+
   readonly currentPortfolio = computed(() => {
     const user = this.currentUser();
     if (!user) return null;
@@ -100,15 +105,6 @@ export class DbService {
     notifications: this.notifications,
     settings: this.settings,
   };
-
-  constructor() {
-    effect(() => {
-      const user = this.currentUser();
-      if (user) {
-        this.persist();
-      }
-    });
-  }
 
   initialize(): Observable<AppDatabase> {
     const stored = this.loadFromStorage();
@@ -140,6 +136,15 @@ export class DbService {
         this.saveToStorage(db);
       }),
     );
+  }
+
+  setActiveUser(id: string | null): void {
+    this.activeUserId.set(id);
+    if (id) {
+      localStorage.setItem(SESSION_KEY, id);
+    } else {
+      localStorage.removeItem(SESSION_KEY);
+    }
   }
 
   userEntities<T extends { userId: string }>(entities: T[]): T[] {
@@ -244,6 +249,14 @@ export class DbService {
       return raw ? (JSON.parse(raw) as AppDatabase) : null;
     } catch (e) {
       console.error('Failed to load database from storage', e);
+      return null;
+    }
+  }
+
+  private loadSession(): string | null {
+    try {
+      return localStorage.getItem(SESSION_KEY);
+    } catch {
       return null;
     }
   }

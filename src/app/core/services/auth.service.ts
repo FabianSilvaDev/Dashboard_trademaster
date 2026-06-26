@@ -15,8 +15,6 @@ export interface RegisterData {
   password: string;
 }
 
-const SESSION_KEY = 'trade-master-session';
-
 @Injectable({
   providedIn: 'root',
 })
@@ -24,19 +22,16 @@ export class AuthService {
   private readonly db = inject(DbService);
   private readonly router = inject(Router);
 
-  readonly userId = signal<string | null>(this.loadSession());
+  readonly userId = this.db.activeUserId;
   readonly isAuthenticated = computed(() => !!this.userId());
-  readonly currentUser = computed(() => {
-    const id = this.userId();
-    return id ? this.db.users().find((u) => u.id === id) ?? null : null;
-  });
+  readonly currentUser = this.db.currentUser;
 
   login(credentials: LoginCredentials): boolean {
     const user = this.db.users().find((u) => u.email === credentials.email);
     if (!user || user.passwordHash !== credentials.password) {
       return false;
     }
-    this.setSession(user.id);
+    this.db.setActiveUser(user.id);
     return true;
   }
 
@@ -44,7 +39,6 @@ export class AuthService {
     const existing = this.db.users().some((u) => u.email === data.email);
     if (existing) return null;
 
-    const now = new Date().toISOString();
     const user = this.db.add<User>('users', {
       email: data.email,
       passwordHash: data.password,
@@ -64,26 +58,12 @@ export class AuthService {
       initialEquity: 100000,
     } as Omit<Portfolio, 'id' | 'createdAt' | 'updatedAt'>);
 
-    this.setSession(user.id);
+    this.db.setActiveUser(user.id);
     return user;
   }
 
   logout(): void {
-    this.userId.set(null);
-    localStorage.removeItem(SESSION_KEY);
+    this.db.setActiveUser(null);
     void this.router.navigate(['/login']);
-  }
-
-  private setSession(id: string): void {
-    this.userId.set(id);
-    localStorage.setItem(SESSION_KEY, id);
-  }
-
-  private loadSession(): string | null {
-    try {
-      return localStorage.getItem(SESSION_KEY);
-    } catch {
-      return null;
-    }
   }
 }
