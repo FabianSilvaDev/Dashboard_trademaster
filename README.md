@@ -23,6 +23,8 @@ Then open `http://localhost:4200/login`.
 npm run dev
 ```
 
+This uses port **4201** to avoid conflicts with other Angular apps. Open `http://localhost:4201/login`.
+
 ## Demo credentials
 ```
 Email:    demo@trademaster.pro

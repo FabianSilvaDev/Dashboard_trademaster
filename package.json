@@ -8,7 +8,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "server": "node server/src/index.js",
-    "dev": "concurrently \"npm run server\" \"ng serve --host 0.0.0.0 --port 4200\""
+    "dev": "concurrently \"npm run server\" \"ng serve --host 0.0.0.0 --port 4201\""
   },
   "prettier": {
     "printWidth": 100,
