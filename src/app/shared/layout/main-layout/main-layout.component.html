@@ -1,0 +1,83 @@
+<div class="layout-container">
+  <mat-sidenav-container class="sidenav-container">
+    <mat-sidenav
+      [mode]="isMobile() ? 'over' : 'side'"
+      [opened]="true"
+      [class.collapsed]="!isExpanded()"
+      class="app-sidenav"
+    >
+      <div class="sidenav-brand">
+        <mat-icon class="brand-icon">trending_up</mat-icon>
+        @if (isExpanded()) {
+          <span class="brand-name">TradeMaster</span>
+        }
+      </div>
+
+      <nav class="sidenav-nav">
+        @for (item of navItems(); track item.route) {
+          <a
+            mat-list-item
+            [routerLink]="item.route"
+            routerLinkActive="active-link"
+            [routerLinkActiveOptions]="{ exact: item.route === '/dashboard' }"
+            class="nav-item"
+          >
+            <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+            @if (isExpanded()) {
+              <span matListItemTitle>{{ item.label }}</span>
+            }
+          </a>
+        }
+      </nav>
+
+      <div class="sidenav-footer">
+        @if (isExpanded()) {
+          <div class="footer-copy">© {{ currentYear }} TradeMaster Pro</div>
+        }
+      </div>
+    </mat-sidenav>
+
+    <mat-sidenav-content class="sidenav-content">
+      <mat-toolbar class="app-toolbar">
+        <button mat-icon-button (click)="toggleSidenav()" aria-label="Toggle menu">
+          <mat-icon>menu</mat-icon>
+        </button>
+
+        <span class="toolbar-spacer"></span>
+
+        <button mat-icon-button [matBadge]="unreadNotifications()" matBadgeColor="warn" aria-label="Notifications">
+          <mat-icon>notifications</mat-icon>
+        </button>
+
+        <button mat-button [matMenuTriggerFor]="userMenu" class="user-menu-trigger">
+          <mat-icon>account_circle</mat-icon>
+          <span class="user-name">{{ userName() }}</span>
+          <mat-icon>expand_more</mat-icon>
+        </button>
+
+        <mat-menu #userMenu="matMenu">
+          <a mat-menu-item routerLink="/profile">
+            <mat-icon>person</mat-icon>
+            <span>Profile</span>
+          </a>
+          <a mat-menu-item routerLink="/settings">
+            <mat-icon>settings</mat-icon>
+            <span>Settings</span>
+          </a>
+          <button mat-menu-item (click)="resetData()">
+            <mat-icon>restart_alt</mat-icon>
+            <span>Reset Data</span>
+          </button>
+          <button mat-menu-item (click)="logout()">
+            <mat-icon>logout</mat-icon>
+            <span>Logout</span>
+          </button>
+        </mat-menu>
+      </mat-toolbar>
+
+      <main class="main-content">
+        <router-outlet />
+      </main>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+</div>

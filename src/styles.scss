@@ -1,0 +1,76 @@
+@use '@angular/material' as mat;
+
+// Fintech color tokens
+:root {
+  --tm-primary: #2563eb;
+  --tm-success: #10b981;
+  --tm-danger: #ef4444;
+  --tm-warning: #f59e0b;
+  --tm-surface: #ffffff;
+  --tm-background: #f8f9fa;
+  --tm-text-primary: #111827;
+  --tm-text-secondary: #6b7280;
+  --tm-border: #eef1f5;
+  --tm-radius-card: 20px;
+  --tm-shadow-card: 0 4px 20px rgba(0, 0, 0, 0.03);
+}
+
+html {
+  height: 100%;
+  @include mat.theme((
+    color: (
+      primary: mat.$azure-palette,
+      tertiary: mat.$blue-palette,
+    ),
+    typography: (
+      plain-family: 'Inter, Roboto, Helvetica, Arial, sans-serif',
+      brand-family: 'Inter, Roboto, Helvetica, Arial, sans-serif',
+    ),
+    density: 0,
+  ));
+}
+
+body {
+  color-scheme: light;
+  background-color: var(--tm-background);
+  color: var(--tm-text-primary);
+  font-family: 'Inter', Roboto, Helvetica, Arial, sans-serif;
+  margin: 0;
+  height: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.page-header {
+  margin-bottom: 1.5rem;
+
+  h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--tm-text-primary);
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    margin: 0.25rem 0 0;
+    color: var(--tm-text-secondary);
+    font-size: 0.9375rem;
+  }
+}
+
+.page-card {
+  border-radius: var(--tm-radius-card);
+  border: 1px solid var(--tm-border);
+  background: var(--tm-surface);
+  box-shadow: var(--tm-shadow-card);
+}
+
+// Utility spacing helpers
+.full-width {
+  width: 100%;
+}

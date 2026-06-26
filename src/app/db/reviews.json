@@ -1,0 +1,28 @@
+[
+  {
+    "id": "r1",
+    "operationId": "o1",
+    "beforeImage": "",
+    "duringImage": "",
+    "afterImage": "",
+    "whatWentWell": "Volume confirmation was strong. Stuck to the plan and scaled out at target.",
+    "whatWentWrong": "Entry was slightly late; could have improved position size on the first pullback.",
+    "lessonsLearned": "Wait for the closing breakout candle before entering.",
+    "emotionalState": "Confident and patient",
+    "createdAt": "2026-06-18T16:00:00Z",
+    "updatedAt": "2026-06-18T16:00:00Z"
+  },
+  {
+    "id": "r2",
+    "operationId": "o4",
+    "beforeImage": "",
+    "duringImage": "",
+    "afterImage": "",
+    "whatWentWell": "Respected the stop quickly without hesitation.",
+    "whatWentWrong": "Ignored the higher timeframe trend. Should have avoided counter-trend entries.",
+    "lessonsLearned": "Always check the weekly trend before taking mean reversion trades.",
+    "emotionalState": "Frustrated but disciplined",
+    "createdAt": "2026-06-20T12:00:00Z",
+    "updatedAt": "2026-06-20T12:00:00Z"
+  }
+]

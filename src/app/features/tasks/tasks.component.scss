@@ -1,0 +1,34 @@
+.task-list {
+  .completed {
+    text-decoration: line-through;
+    color: #9ca3af;
+  }
+
+  mat-chip {
+    &.daily {
+      background: #eff6ff;
+      color: var(--mat-sys-primary);
+    }
+
+    &.weekly {
+      background: #f3e8ff;
+      color: #9333ea;
+    }
+
+    &.monthly {
+      background: #fffbeb;
+      color: #f59e0b;
+    }
+
+    &.goal {
+      background: #ecfdf5;
+      color: #10b981;
+    }
+  }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2rem;
+  color: #6b7280;
+}

@@ -1,0 +1,12 @@
+<mat-card class="chart-card" appearance="outlined">
+  @if (subtitle()) {
+    <mat-card-subtitle class="chart-subtitle">{{ subtitle() }}</mat-card-subtitle>
+  }
+  <mat-card-content class="chart-content">
+    @if (chartOptions(); as options) {
+      <apx-chart [series]="options.series" [chart]="options.chart" [xaxis]="options.xaxis"
+        [stroke]="options.stroke" [dataLabels]="options.dataLabels" [title]="options.title"
+        [colors]="colors()"></apx-chart>
+    }
+  </mat-card-content>
+</mat-card>

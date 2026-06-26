@@ -1,0 +1,13 @@
+<div class="page-header">
+  <h1>Analytics</h1>
+  <p>Performance breakdown by strategy and asset.</p>
+</div>
+
+<div class="analytics-grid">
+  <app-chart-wrapper title="Strategy Performance" subtitle="P&L by strategy"
+    [series]="strategyPerformance()" [categories]="[]" [height]="320" type="bar" />
+
+  <app-chart-wrapper title="Asset Performance" subtitle="Unrealized P&L by asset"
+    [series]="assetPerformance()" [categories]="[]" [height]="320" type="bar"
+    [colors]="['#10b981']" />
+</div>

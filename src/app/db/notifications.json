@@ -1,0 +1,20 @@
+[
+  {
+    "id": "n1",
+    "userId": "u1",
+    "title": "Stop loss alert",
+    "message": "Your GLD position is approaching the stop loss level.",
+    "type": "warning",
+    "read": false,
+    "createdAt": "2026-06-25T11:00:00Z"
+  },
+  {
+    "id": "n2",
+    "userId": "u1",
+    "title": "Task due soon",
+    "message": "Weekly performance review is due in 3 days.",
+    "type": "reminder",
+    "read": false,
+    "createdAt": "2026-06-25T12:00:00Z"
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "set1",
+    "userId": "u1",
+    "theme": "light",
+    "language": "en",
+    "dateFormat": "yyyy-MM-dd",
+    "numberFormat": "en-US",
+    "createdAt": "2025-01-15T10:00:00Z",
+    "updatedAt": "2026-06-25T12:00:00Z"
+  }
+]

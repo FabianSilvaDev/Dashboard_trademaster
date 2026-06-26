@@ -1,0 +1,26 @@
+<div class="page-header">
+  <h1>Tasks</h1>
+  <p>Daily checklist, weekly review, monthly review and goals.</p>
+</div>
+
+<mat-card class="page-card" appearance="outlined">
+  <mat-card-content>
+    <mat-list class="task-list">
+      @for (task of tasks(); track task.id) {
+        <mat-list-item>
+          <div matListItemIcon>
+            <mat-checkbox [checked]="task.status === 'completed'" (change)="toggleStatus(task)"
+            ></mat-checkbox>
+          </div>
+          <div matListItemTitle [class.completed]="task.status === 'completed'">{{ task.title }}</div>
+          <div matListItemLine>{{ task.description }} · Due {{ task.dueDate | date: 'mediumDate' }}</div>
+          <div matListItemMeta>
+            <mat-chip [class]="task.type">{{ task.type | titlecase }}</mat-chip>
+          </div>
+        </mat-list-item>
+      } @empty {
+        <p class="empty-state">No tasks.</p>
+      }
+    </mat-list>
+  </mat-card-content>
+</mat-card>

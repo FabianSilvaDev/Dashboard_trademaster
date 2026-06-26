@@ -1,0 +1,38 @@
+<div class="dashboard-header">
+  <h1>Dashboard</h1>
+  <p class="dashboard-subtitle">Portfolio overview and performance at a glance.</p>
+</div>
+
+<div class="kpi-grid">
+  <app-kpi-card label="Total Equity" [value]="totalEquity()" format="currency" currencyCode="USD"
+    icon="account_balance" iconColor="primary" />
+
+  <app-kpi-card label="Portfolio Value" [value]="portfolioValue()" format="currency" currencyCode="USD"
+    icon="pie_chart" iconColor="primary" />
+
+  <app-kpi-card label="Daily PnL" [value]="dailyPnl()" format="currency" currencyCode="USD"
+    [change]="dailyPnl() / 1000" changeLabel="vs last close" icon="today" [iconColor]="dailyPnl() >= 0 ? 'success' : 'danger'" />
+
+  <app-kpi-card label="Weekly PnL" [value]="weeklyPnl()" format="currency" currencyCode="USD"
+    icon="date_range" [iconColor]="weeklyPnl() >= 0 ? 'success' : 'danger'" />
+
+  <app-kpi-card label="Monthly PnL" [value]="monthlyPnl()" format="currency" currencyCode="USD"
+    icon="calendar_month" [iconColor]="monthlyPnl() >= 0 ? 'success' : 'danger'" />
+
+  <app-kpi-card label="Open Positions" [value]="openPositions()" format="number" icon="swap_horiz"
+    iconColor="warning" />
+
+  <app-kpi-card label="Win Rate" [value]="winRate()" format="percent" icon="emoji_events"
+    iconColor="success" />
+
+  <app-kpi-card label="Profit Factor" [value]="profitFactor()" format="number" icon="insights"
+    iconColor="primary" />
+
+  <app-kpi-card label="Max Drawdown" [value]="maxDrawdown()" format="percent" icon="trending_down"
+    iconColor="danger" />
+</div>
+
+<div class="dashboard-charts">
+  <app-chart-wrapper title="Equity Curve" subtitle="Portfolio equity over time"
+    [series]="equitySeries()" [categories]="equityCategories()" [height]="360" />
+</div>

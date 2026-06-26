@@ -1,0 +1,12 @@
+[
+  {
+    "id": "p1",
+    "userId": "u1",
+    "name": "Main Trading Portfolio",
+    "description": "Primary portfolio for active trading strategies",
+    "baseCurrency": "USD",
+    "initialEquity": 100000,
+    "createdAt": "2025-01-15T10:00:00Z",
+    "updatedAt": "2026-06-25T12:00:00Z"
+  }
+]

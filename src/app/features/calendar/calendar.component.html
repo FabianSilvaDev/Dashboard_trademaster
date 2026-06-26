@@ -1,0 +1,22 @@
+<div class="page-header">
+  <h1>Calendar</h1>
+  <p>Earnings, economic events, reminders and personal notes.</p>
+</div>
+
+<mat-card class="page-card" appearance="outlined">
+  <mat-card-content>
+    <mat-list class="event-list">
+      @for (event of events(); track event.id) {
+        <mat-list-item>
+          <div matListItemTitle>{{ event.title }}</div>
+          <div matListItemLine>{{ event.startDate | date: 'medium' }} · {{ event.type | titlecase }}</div>
+          <div matListItemMeta>
+            <mat-chip [class]="event.type">{{ event.type | uppercase }}</mat-chip>
+          </div>
+        </mat-list-item>
+      } @empty {
+        <p class="empty-state">No upcoming events.</p>
+      }
+    </mat-list>
+  </mat-card-content>
+</mat-card>

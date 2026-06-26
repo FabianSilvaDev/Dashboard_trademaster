@@ -1,0 +1,36 @@
+<mat-card class="kpi-card" appearance="outlined">
+  <mat-card-content class="kpi-content">
+    @if (icon()) {
+      <div class="kpi-icon-wrapper" [class]="'color-' + iconColor()">
+        <mat-icon>{{ icon() }}</mat-icon>
+      </div>
+    }
+
+    <div class="kpi-body">
+      <div class="kpi-label">{{ label() }}</div>
+      <div class="kpi-value">
+        @switch (format()) {
+          @case ('currency') {
+            {{ value() | currency: currencyCode() : 'symbol' : '1.2-2' }}
+          }
+          @case ('percent') {
+            {{ value() | percent: '1.2-2' }}
+          }
+          @case ('number') {
+            {{ value() | number: '1.2-2' }}
+          }
+          @default {
+            {{ value() }}
+          }
+        }
+      </div>
+
+      @if (change() !== null) {
+        <div class="kpi-change" [class.positive]="isPositive()" [class.negative]="isNegative()">
+          <mat-icon>{{ isPositive() ? 'trending_up' : 'trending_down' }}</mat-icon>
+          <span>{{ isPositive() ? '+' : '' }}{{ change() | percent: '1.2-2' }} {{ changeLabel() }}</span>
+        </div>
+      }
+    </div>
+  </mat-card-content>
+</mat-card>

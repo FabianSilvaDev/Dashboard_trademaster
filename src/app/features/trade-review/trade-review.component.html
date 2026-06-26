@@ -1,0 +1,49 @@
+<div class="page-header">
+  <h1>Trade Review</h1>
+  <p>Reflect on what went well, what went wrong, and lessons learned.</p>
+</div>
+
+@for (item of reviewsWithOperations(); track item.id) {
+  <mat-card class="page-card review-card" appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Review for {{ item.operation?.market || 'Operation' }}</mat-card-title>
+      <mat-card-subtitle>{{ item.operation?.strategy || 'No strategy' }} · {{ item.operation && item.operation.entryDate ? (item.operation.entryDate | date: 'mediumDate') : '' }}</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <mat-accordion>
+        @if (item.whatWentWell) {
+          <mat-expansion-panel [expanded]="true">
+            <mat-expansion-panel-header>
+              <mat-panel-title>What went well</mat-panel-title>
+            </mat-expansion-panel-header>
+            <p>{{ item.whatWentWell }}</p>
+          </mat-expansion-panel>
+        }
+        @if (item.whatWentWrong) {
+          <mat-expansion-panel>
+            <mat-expansion-panel-header>
+              <mat-panel-title>What went wrong</mat-panel-title>
+            </mat-expansion-panel-header>
+            <p>{{ item.whatWentWrong }}</p>
+          </mat-expansion-panel>
+        }
+        @if (item.lessonsLearned) {
+          <mat-expansion-panel>
+            <mat-expansion-panel-header>
+              <mat-panel-title>Lessons learned</mat-panel-title>
+            </mat-expansion-panel-header>
+            <p>{{ item.lessonsLearned }}</p>
+          </mat-expansion-panel>
+        }
+        @if (item.emotionalState) {
+          <mat-expansion-panel>
+            <mat-expansion-panel-header>
+              <mat-panel-title>Emotional state</mat-panel-title>
+            </mat-expansion-panel-header>
+            <p>{{ item.emotionalState }}</p>
+          </mat-expansion-panel>
+        }
+      </mat-accordion>
+    </mat-card-content>
+  </mat-card>
+}

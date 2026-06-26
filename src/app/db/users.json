@@ -1,0 +1,16 @@
+[
+  {
+    "id": "u1",
+    "email": "demo@trademaster.pro",
+    "passwordHash": "demo123",
+    "firstName": "Demo",
+    "lastName": "Trader",
+    "broker": "Interactive Brokers",
+    "baseCurrency": "USD",
+    "riskProfile": "moderate",
+    "timezone": "America/New_York",
+    "role": "trader",
+    "createdAt": "2025-01-15T10:00:00Z",
+    "updatedAt": "2026-06-25T12:00:00Z"
+  }
+]

@@ -1,0 +1,27 @@
+@use '../portfolio/portfolio.component.scss' as *;
+
+.operations-table {
+  width: 100%;
+}
+
+.profit {
+  color: #10b981;
+  font-weight: 600;
+}
+
+.loss {
+  color: #ef4444;
+  font-weight: 600;
+}
+
+mat-chip {
+  &.open {
+    background: #fffbeb !important;
+    color: #f59e0b !important;
+  }
+
+  &.closed {
+    background: #eff6ff !important;
+    color: var(--mat-sys-primary) !important;
+  }
+}
