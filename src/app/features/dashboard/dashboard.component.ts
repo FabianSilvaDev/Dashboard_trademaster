@@ -1,29 +1,142 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { MatGridListModule } from '@angular/material/grid-list';
-import { MatCardModule } from '@angular/material/card';
+import { Component, computed, inject, signal, effect, viewChild, ElementRef } from '@angular/core';
+import { CurrencyPipe, DecimalPipe, PercentPipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { MatIconModule } from '@angular/material/icon';
 import { ApexAxisChartSeries } from 'ng-apexcharts';
 import { DbService } from '../../core/services/db.service';
-import { KpiCardComponent, ChartWrapperComponent } from '../../shared/components';
+import { ChartWrapperComponent } from '../../shared/components';
+import { Portfolio } from '../../core/models';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [MatGridListModule, MatCardModule, KpiCardComponent, ChartWrapperComponent],
+  imports: [FormsModule, MatIconModule, CurrencyPipe, DecimalPipe, PercentPipe, ChartWrapperComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
 })
+
 export class DashboardComponent {
   private readonly db = inject(DbService);
 
+  readonly isEditingBalance = signal(false);
+  readonly editBalanceValue = signal(0);
+  readonly balanceInput = viewChild.required<ElementRef<HTMLInputElement>>('balanceInput');
 
+  readonly isEditingPortfolio = signal(false);
+  readonly editPortfolioValue = signal(0);
+  readonly portfolioInput = viewChild.required<ElementRef<HTMLInputElement>>('portfolioInput');
+
+  constructor() {
+    effect(() => {
+      if (this.isEditingBalance()) {
+        queueMicrotask(() => this.balanceInput().nativeElement.focus());
+      }
+    });
+
+    effect(() => {
+      if (this.isEditingPortfolio()) {
+        queueMicrotask(() => this.portfolioInput().nativeElement.focus());
+      }
+    });
+
+    effect(() => {
+      const portfolio = this.portfolio();
+      const ops = this.operations();
+      const closed = this.closedPnl();
+      console.log('[Dashboard] portfolio:', portfolio?.id, 'operations:', ops.length, 'closedPnl:', closed);
+    });
+  }
+
+  enableBalanceEdit(): void {
+    this.editBalanceValue.set(this.portfolio()?.initialEquity ?? 0);
+    this.isEditingBalance.set(true);
+  }
+
+  cancelBalanceEdit(): void {
+    this.isEditingBalance.set(false);
+  }
+
+  saveBalanceEdit(): void {
+    if (!this.isEditingBalance()) return;
+
+    const portfolio = this.portfolio();
+    if (!portfolio) {
+      this.isEditingBalance.set(false);
+      return;
+    }
+
+    const newBalance = this.editBalanceValue();
+    if (isNaN(newBalance)) {
+      this.isEditingBalance.set(false);
+      return;
+    }
+
+    this.db.update<Portfolio>('portfolios', portfolio.id, { initialEquity: newBalance }).subscribe({
+      next: (updatedPortfolio) => {
+        if (!updatedPortfolio) {
+          console.error('Failed to update balance.');
+        }
+      },
+      error: (err) => {
+        console.error('Error updating balance:', err);
+      },
+    });
+
+    this.isEditingBalance.set(false);
+  }
+
+  enablePortfolioEdit(): void {
+    const portfolio = this.portfolio();
+    const base = portfolio?.portfolioValue ?? portfolio?.initialEquity ?? 0;
+    this.editPortfolioValue.set(base);
+    this.isEditingPortfolio.set(true);
+  }
+
+  cancelPortfolioEdit(): void {
+    this.isEditingPortfolio.set(false);
+  }
+
+  savePortfolioEdit(): void {
+    if (!this.isEditingPortfolio()) return;
+
+    const portfolio = this.portfolio();
+    if (!portfolio) {
+      this.isEditingPortfolio.set(false);
+      return;
+    }
+
+    const newPortfolioValue = this.editPortfolioValue();
+    if (isNaN(newPortfolioValue)) {
+      this.isEditingPortfolio.set(false);
+      return;
+    }
+
+    this.db.update<Portfolio>('portfolios', portfolio.id, { portfolioValue: newPortfolioValue }).subscribe({
+      next: (updatedPortfolio) => {
+        if (!updatedPortfolio) {
+          console.error('Failed to update portfolio.');
+        }
+      },
+      error: (err) => {
+        console.error('Error updating portfolio:', err);
+      },
+    });
+
+    this.isEditingPortfolio.set(false);
+  }
+
+  public amountEditBalance = 0;
   readonly portfolioValue = computed(() => {
-    return this.assets().reduce((sum, asset) => {
-      const value = asset.currentPrice * asset.quantity;
-      return sum + (isNaN(value) ? 0 : value);
-    }, 0);
+    const portfolio = this.portfolio();
+    const base = portfolio?.portfolioValue ?? portfolio?.initialEquity ?? 0;
+    return base + this.rewards();
   });
 
-  readonly operations = computed(() => this.db.userEntities(this.db.operations()));
+  readonly operations = computed(() => {
+    const portfolio = this.portfolio();
+    if (!portfolio) return [];
+    return this.db.operations().filter((op) => op.portfolioId === portfolio.id);
+  });
   readonly assets = computed(() => {
     const portfolio = this.db.currentPortfolio();
     if (!portfolio) return [];
@@ -31,16 +144,27 @@ export class DashboardComponent {
   });
   readonly portfolio = this.db.currentPortfolio;
 
-  readonly totalEquity = computed(() => {
-    const initial = this.portfolio()?.initialEquity ?? 0;
-    const closedPnl = this.closedOperations().reduce((sum, op) => sum + op.resultDollar, 0);
-    const openPnl = this.openOperations().reduce((sum, op) => {
+  readonly openPnl = computed(() =>
+    this.openOperations().reduce((sum, op) => {
       const asset = this.assets().find((a) => a.id === op.assetId);
       if (!asset || !op.exitPrice) return sum;
       const unrealized = (asset.currentPrice - op.entryPrice) * op.positionSize;
       return sum + unrealized;
-    }, 0);
-    return initial + closedPnl + openPnl;
+    }, 0),
+  );
+
+  readonly closedPnl = computed(() =>
+    this.closedOperations().reduce((sum, op) => sum + op.resultDollar, 0),
+  );
+
+  readonly totalEquity = computed(() => {
+    const initial = this.portfolio()?.initialEquity ?? 0;
+    return initial + this.rewards();
+  });
+
+  readonly rewards = computed(() => {
+    const ops = this.operations();
+    return ops.reduce((sum, op) => sum + op.resultDollar, 0);
   });
 
   readonly dailyPnl = computed(() => {
@@ -132,4 +256,26 @@ export class DashboardComponent {
   protected readonly openOperations = computed(() =>
     this.operations().filter((op) => op.status === 'open'),
   );
+
+  modifyCurrentBalance(amount: number){
+    const balance = this.portfolio()?.initialEquity ?? 0;
+    this.amountEditBalance = amount;
+    const newBalance = balance + amount; 
+
+    if (this.portfolio()) {
+      this.db.update<Portfolio>('portfolios', this.portfolio()!.id, { initialEquity: newBalance }).subscribe({
+        next: (updatedPortfolio) => {
+          if (updatedPortfolio) {
+            console.log('Balance updated successfully:', updatedPortfolio);
+          } else {
+            console.error('Failed to update balance.');
+          }
+        },
+        error: (err) => {
+          console.error('Error updating balance:', err);
+        },
+      });
+    }
+  }
+
 }

@@ -1,5 +1,5 @@
-<mat-card class="kpi-card" appearance="outlined">
-  <mat-card-content class="kpi-content">
+<div class="kpi-card">
+  <div class="kpi-content">
     @if (icon()) {
       <div class="kpi-icon-wrapper" [class]="'color-' + iconColor()">
         <mat-icon>{{ icon() }}</mat-icon>
@@ -32,5 +32,5 @@
         </div>
       }
     </div>
-  </mat-card-content>
-</mat-card>
+  </div>
+</div>

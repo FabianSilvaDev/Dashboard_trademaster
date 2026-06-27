@@ -6,7 +6,19 @@
     "description": "Primary portfolio for active trading strategies",
     "baseCurrency": "USD",
     "initialEquity": 100000,
+    "portfolioValue": 100000,
     "createdAt": "2025-01-15T10:00:00Z",
     "updatedAt": "2026-06-25T12:00:00Z"
+  },
+  {
+    "userId": "mqufdqjf-l5cegst",
+    "name": "Main Trading Portfolio",
+    "description": "Default portfolio",
+    "baseCurrency": "USD",
+    "initialEquity": 230,
+    "portfolioValue": 30,
+    "id": "mqufdqjs-ref2liw",
+    "createdAt": "2026-06-26T04:22:51.304Z",
+    "updatedAt": "2026-06-27T00:52:28.020Z"
   }
 ]

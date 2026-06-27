@@ -5,6 +5,7 @@ export interface Portfolio {
   description?: string;
   baseCurrency: string;
   initialEquity: number;
+  portfolioValue?: number;
   createdAt: string;
   updatedAt: string;
 }

@@ -14,16 +14,16 @@
     "updatedAt": "2026-06-25T12:00:00Z"
   },
   {
-    "email": "test@example.com",
-    "passwordHash": "test123",
-    "firstName": "Test",
-    "lastName": "User",
+    "email": "fabiandev.js@gmail.com",
+    "passwordHash": "D1000121889*",
+    "firstName": "fabian",
+    "lastName": "silva",
     "baseCurrency": "USD",
     "riskProfile": "moderate",
     "timezone": "America/New_York",
     "role": "trader",
-    "id": "mquf0eeq-1v9ldvh",
-    "createdAt": "2026-06-26T04:12:29.042Z",
-    "updatedAt": "2026-06-26T04:12:29.042Z"
+    "id": "mqufdqjf-l5cegst",
+    "createdAt": "2026-06-26T04:22:51.291Z",
+    "updatedAt": "2026-06-26T04:22:51.291Z"
   }
 ]

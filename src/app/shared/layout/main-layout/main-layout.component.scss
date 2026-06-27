@@ -13,15 +13,27 @@
 }
 
 .app-sidenav {
-  width: 260px;
   border-right: none;
   background: #ffffff;
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
   transition: width 0.25s ease;
 
   &.collapsed {
-    width: 72px;
+    ::ng-deep .mat-drawer-inner-container {
+      overflow: hidden;
+    }
   }
+
+  ::ng-deep .mat-drawer-inner-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+}
+
+::ng-deep .mat-sidenav-content {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
 }
 
 .sidenav-brand {

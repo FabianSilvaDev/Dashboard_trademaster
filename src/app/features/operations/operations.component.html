@@ -4,15 +4,23 @@
 </div>
 
 <mat-card class="page-card" appearance="outlined">
+  <mat-card-header class="operations-header">
+    <mat-card-title>Trade Operations</mat-card-title>
+    <button mat-flat-button color="primary" (click)="openForm()">
+      <mat-icon>add</mat-icon>
+      Add Operation
+    </button>
+  </mat-card-header>
+
   <mat-card-content>
     <table mat-table [dataSource]="operations()" class="operations-table">
       <ng-container matColumnDef="assetId">
-        <th mat-header-cell *matHeaderCellDef>Asset</th>
-        <td mat-cell *matCellDef="let op">{{ op.market }} — {{ op.strategy || 'N/A' }}</td>
+        <th mat-header-cell *matHeaderCellDef>Activo</th>
+        <td mat-cell *matCellDef="let op">{{ getAssetName(op.assetId) }}</td>
       </ng-container>
 
       <ng-container matColumnDef="type">
-        <th mat-header-cell *matHeaderCellDef>Type</th>
+        <th mat-header-cell *matHeaderCellDef>Operation Type</th>
         <td mat-cell *matCellDef="let op">{{ op.type | uppercase }}</td>
       </ng-container>
 
@@ -43,12 +51,12 @@
       <ng-container matColumnDef="status">
         <th mat-header-cell *matHeaderCellDef>Status</th>
         <td mat-cell *matCellDef="let op">
-          <mat-chip [class.open]="op.status === 'open'" [class.closed]="op.status === 'closed'">{{ op.status | uppercase }}</mat-chip>
+          <mat-chip [class]="getOutcomeClass(op)">{{ getOutcomeLabel(op) | uppercase }}</mat-chip>
         </td>
       </ng-container>
 
       <ng-container matColumnDef="entryDate">
-        <th mat-header-cell *matHeaderCellDef>Date</th>
+        <th mat-header-cell *matHeaderCellDef>Fecha de Registro</th>
         <td mat-cell *matCellDef="let op">{{ op.entryDate | date: 'short' }}</td>
       </ng-container>
 
@@ -57,3 +65,83 @@
     </table>
   </mat-card-content>
 </mat-card>
+
+<div class="dialog-backdrop" [class.open]="showForm()" (click)="closeForm()">
+  <div class="dialog" (click)="$event.stopPropagation()">
+    <div class="dialog-header">
+      <h2>Add Operation</h2>
+      <button mat-icon-button (click)="closeForm()" aria-label="Close">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <form class="operations-form" (ngSubmit)="addOperation()">
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Activo</mat-label>
+        <input
+          matInput
+          type="text"
+          [(ngModel)]="newOperation.assetSymbol"
+          name="assetSymbol"
+          required
+          placeholder="Ej: AAPL"
+        />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Operation Type</mat-label>
+        <mat-select [(ngModel)]="newOperation.type" name="type" required>
+          <mat-option value="buy">Buy</mat-option>
+          <mat-option value="sell">Sell</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Entry Price</mat-label>
+        <input matInput type="number" [(ngModel)]="newOperation.entryPrice" name="entryPrice" required />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Exit Price</mat-label>
+        <input matInput type="number" [(ngModel)]="newOperation.exitPrice" name="exitPrice" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Result ($)</mat-label>
+        <input matInput type="number" [(ngModel)]="newOperation.resultDollar" name="resultDollar" required />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Result (%)</mat-label>
+        <input
+          matInput
+          type="number"
+          [ngModel]="calculatedResultPercent()"
+          name="resultPercent"
+          readonly
+        />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Status</mat-label>
+        <mat-select [(ngModel)]="newOperation.outcome" name="outcome" required>
+          <mat-option value="win">Ganada</mat-option>
+          <mat-option value="loss">Perdida</mat-option>
+          <mat-option value="breakeven">Breakeven</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Fecha de Registro</mat-label>
+        <input matInput [matDatepicker]="picker" [(ngModel)]="newOperation.entryDate" name="entryDate" required />
+        <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+      </mat-form-field>
+
+      <div class="dialog-actions">
+        <button mat-stroked-button type="button" (click)="closeForm()">Cancel</button>
+        <button mat-flat-button color="primary" type="submit">Save Operation</button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -4,35 +4,127 @@
 </div>
 
 <div class="kpi-grid">
-  <app-kpi-card label="Total Equity" [value]="totalEquity()" format="currency" currencyCode="USD"
-    icon="account_balance" iconColor="primary" />
+  <div class="kpi-card div1">
+    <div class="kpi-content">
+      <div class="kpi-body">
 
-  <app-kpi-card label="Portfolio Value" [value]="portfolioValue()" format="currency" currencyCode="USD"
-    icon="pie_chart" iconColor="primary" />
+        <div class="kpi-label balance-label" (click)="modifyCurrentBalance(100)">
+          <div class="kpi-icon-wrapper color-primary">
+            <mat-icon>account_balance</mat-icon>
+          </div>
+          <p class="kpi-label-text">Balance Actual</p>
+        </div>
 
-  <app-kpi-card label="Daily PnL" [value]="dailyPnl()" format="currency" currencyCode="USD"
-    [change]="dailyPnl() / 1000" changeLabel="vs last close" icon="today" [iconColor]="dailyPnl() >= 0 ? 'success' : 'danger'" />
+        <div class="kpi-value balance-current" (dblclick)="enableBalanceEdit()">
+          @if (isEditingBalance()) {
+            <input
+              #balanceInput
+              type="number"
+              class="balance-input"
+              [ngModel]="editBalanceValue()"
+              (ngModelChange)="editBalanceValue.set($event ?? 0)"
+              (blur)="saveBalanceEdit()"
+              (keydown.enter)="saveBalanceEdit()"
+              (keydown.escape)="cancelBalanceEdit()"
+              placeholder="Enter balance"
+            />
+          } @else {
+            {{ totalEquity() | currency: 'USD' : 'symbol' : '1.2-2' }}
+          }
+        </div>
+      </div>
+    </div>
+  </div>
 
-  <app-kpi-card label="Weekly PnL" [value]="weeklyPnl()" format="currency" currencyCode="USD"
-    icon="date_range" [iconColor]="weeklyPnl() >= 0 ? 'success' : 'danger'" />
+  <div class="kpi-card div2">
+    <div class="kpi-content">
+      <div class="kpi-body">
 
-  <app-kpi-card label="Monthly PnL" [value]="monthlyPnl()" format="currency" currencyCode="USD"
-    icon="calendar_month" [iconColor]="monthlyPnl() >= 0 ? 'success' : 'danger'" />
+        <div class="kpi-label balance-label">
+          <div class="kpi-icon-wrapper color-primary">
+            <mat-icon>pie_chart</mat-icon>
+          </div>
+          <p class="kpi-label-text">Portfolio</p>
+        </div>
 
-  <app-kpi-card label="Open Positions" [value]="openPositions()" format="number" icon="swap_horiz"
-    iconColor="warning" />
+        <div class="kpi-value portfolio-current" (dblclick)="enablePortfolioEdit()">
+          @if (isEditingPortfolio()) {
+            <input
+              #portfolioInput
+              type="number"
+              class="portfolio-input"
+              [ngModel]="editPortfolioValue()"
+              (ngModelChange)="editPortfolioValue.set($event ?? 0)"
+              (blur)="savePortfolioEdit()"
+              (keydown.enter)="savePortfolioEdit()"
+              (keydown.escape)="cancelPortfolioEdit()"
+              placeholder="Enter portfolio"
+            />
+          } @else {
+            {{ portfolioValue() | currency: 'USD' : 'symbol' : '1.2-2' }}
+          }
+        </div>
+      </div>
+    </div>
+  </div>
 
-  <app-kpi-card label="Win Rate" [value]="winRate()" format="percent" icon="emoji_events"
-    iconColor="success" />
+  <div class="kpi-card div3">
+    <div class="kpi-content">
+      <div class="kpi-icon-wrapper color-success">
+        <mat-icon>emoji_events</mat-icon>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-label">Reward</div>
+        <div class="kpi-value">{{ rewards() | currency: 'USD' : 'symbol' : '1.2-2' }}</div>
+      </div>
+    </div>
+  </div>
 
-  <app-kpi-card label="Profit Factor" [value]="profitFactor()" format="number" icon="insights"
-    iconColor="primary" />
+  <div class="kpi-card div4">
+    <div class="kpi-content">
+      <div class="kpi-icon-wrapper color-success">
+        <mat-icon>trending_up</mat-icon>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-label">% Ganancia</div>
+        <div class="kpi-value">{{ winRate() | percent: '1.2-2' }}</div>
+      </div>
+    </div>
+  </div>
 
-  <app-kpi-card label="Max Drawdown" [value]="maxDrawdown()" format="percent" icon="trending_down"
-    iconColor="danger" />
+  <div class="kpi-card div5">
+    <div class="kpi-content">
+      <div class="kpi-icon-wrapper" [class]="monthlyPnl() >= 0 ? 'color-success' : 'color-danger'">
+        <mat-icon>calendar_month</mat-icon>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-label">% Ganancia Mensual</div>
+        <div class="kpi-value">
+          {{ (totalEquity() ? monthlyPnl() / totalEquity() : 0) | percent: '1.2-2' }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="kpi-card div6">
+    <div class="kpi-content">
+      <div class="kpi-icon-wrapper color-danger">
+        <mat-icon>trending_down</mat-icon>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-label">Max Drawdown</div>
+        <div class="kpi-value">{{ maxDrawdown() | percent: '1.2-2' }}</div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div class="dashboard-charts">
-  <app-chart-wrapper title="Equity Curve" subtitle="Portfolio equity over time"
-    [series]="equitySeries()" [categories]="equityCategories()" [height]="360" />
+  <app-chart-wrapper
+    title="Equity Curve"
+    subtitle="Portfolio equity over time"
+    [series]="equitySeries()"
+    [categories]="equityCategories()"
+    [height]="360"
+  />
 </div>

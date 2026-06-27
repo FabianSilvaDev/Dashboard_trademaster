@@ -1,5 +1,4 @@
 import { Component, input, computed } from '@angular/core';
-import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { CurrencyPipe, DecimalPipe, PercentPipe } from '@angular/common';
 
@@ -8,7 +7,7 @@ type KpiFormat = 'currency' | 'percent' | 'number' | 'raw';
 @Component({
   selector: 'app-kpi-card',
   standalone: true,
-  imports: [MatCardModule, MatIconModule, CurrencyPipe, DecimalPipe, PercentPipe],
+  imports: [MatIconModule, CurrencyPipe, DecimalPipe, PercentPipe],
   templateUrl: './kpi-card.component.html',
   styleUrl: './kpi-card.component.scss',
 })
